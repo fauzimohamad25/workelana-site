@@ -11,7 +11,7 @@ if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'Intersecti
     el.style.setProperty('--d', `${Math.min(i, 5) * 0.08}s`);
     el.classList.add('rv');
     // hand transitions back to the hover styles once revealed
-    const done = (e) => { if (e.target !== el) return; el.removeEventListener('transitionend', done); el.classList.remove('rv', 'in'); el.style.removeProperty('--d'); };
+    const done = (e) => { if (e.target !== el || !el.classList.contains('in')) return; el.removeEventListener('transitionend', done); el.classList.remove('rv', 'in'); el.style.removeProperty('--d'); };
     el.addEventListener('transitionend', done);
     io.observe(el);
   }
