@@ -1,4 +1,4 @@
-// Homepage behaviour. Everything works without this file: the filter stays hidden, numbers and chat show as-is.
+// Homepage behaviour. Everything works without this file: the filter stays hidden and the chat shows as-is.
 const motionOK = matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
 // Filter for the referral tickets
@@ -22,20 +22,6 @@ if (group && tickets.length) {
 }
 
 if (motionOK) {
-  // Hero numbers count up from zero
-  for (const el of document.querySelectorAll('[data-count-to]')) {
-    const to = Number(el.dataset.countTo);
-    if (!to) continue;
-    const start = performance.now() + 600;
-    const tick = (now) => {
-      const p = Math.min(1, Math.max(0, (now - start) / 1200));
-      el.textContent = String(Math.round(to * (1 - (1 - p) ** 3)));
-      if (p < 1) requestAnimationFrame(tick);
-    };
-    el.textContent = '0';
-    requestAnimationFrame(tick);
-  }
-
   // Invite block: hide the chat and perks until on screen, then play them in
   const invite = document.querySelector('[data-invite]');
   if (invite && 'IntersectionObserver' in window && invite.getBoundingClientRect().top > innerHeight) {
