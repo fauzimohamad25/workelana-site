@@ -1,16 +1,59 @@
 ---
+// Homepage. The site is the product: checked roles first, the radar second.
+// Discord is an add-on, pitched once with a warm invite and once at the close.
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Hero from '../components/home/Hero.astro';
-import JobTickets from '../components/home/JobTickets.astro';
-import Photos from '../components/home/Photos.astro';
-import ServerCategories from '../components/home/ServerCategories.astro';
-import JoinSteps from '../components/home/JoinSteps.astro';
-import Rules from '../components/home/Rules.astro';
-import GuidePreview from '../components/home/GuidePreview.astro';
-import Faq from '../components/home/Faq.astro';
-import ShareBand from '../components/home/ShareBand.astro';
-import { faqs } from '../data/home';
-import { ORG, ORG_REF, SITE_NAME, SITE_URL } from '../config';
+import { JOIN_URL, ORG, ORG_REF, SITE_NAME, SITE_URL } from '../config';
+import { referrals, referralBoards, tracks, type Track } from '../data/referrals';
+import { fetchJobs } from '../lib/jobs';
+import '../styles/home.css';
+
+const jobs = await fetchJobs();
+const shownJobs = jobs.slice(0, 8);
+const moreJobs = jobs.slice(8);
+const guides = (await getCollection('panduan')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+
+const day = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const dayOf = (iso: string) => day.format(new Date(iso));
+const trackIds = Object.keys(tracks) as Track[];
+
+const fitFor: Record<Track, string> = {
+  pemula: 'Tidak perlu keahlian khusus',
+  kreatif: 'Untuk profesional kreatif',
+  teknis: 'Untuk profesional teknis',
+};
+
+// Hero deck: the first three checked roles take turns being checked and stamped.
+const deck = referrals.slice(0, 3).map((r) => ({
+  ...r,
+  checks: [r.payout ?? 'Kontrak proyek remote', 'Tidak ada batasan negara tertulis', fitFor[r.track]],
+}));
+
+const headline = 'Loker remote yang sudah dicek, bukan iming-iming.';
+
+const perks = [
+  { title: 'Info loker lebih update', text: 'Loker baru dibagikan anggota setiap hari di #katalog-loker-remote.', icon: '<path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/>' },
+  { title: 'Tips lolos dari yang sudah lolos', text: 'Cerita seleksi, latihan interview bareng, dan trik yang tidak kami taruh di web.', icon: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>' },
+  { title: 'Radar penipuan', text: 'Loker mencurigakan dibahas di #awas-penipuan sebelum ada yang kena.', icon: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>' },
+  { title: 'Teman seperjuangan', text: 'Ngobrol dengan sesama pencari kerja remote, sampai berbagi spot WFC favorit.', icon: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M15 20a4 4 0 0 1 6-3.5"/>' },
+];
+
+// What Workelana checks, stated as a method, not a guarantee: the platforms own selection and payment.
+const method = [
+  { title: 'Langsung dari halaman resmi', text: 'Setiap loker rekomendasi kami buka di situs platformnya, bukan dari pesan berantai atau tangkapan layar.' },
+  { title: 'Batasan negara', text: 'Loker yang menolak pelamar dari Indonesia tidak kami tampilkan. Kalau negara tidak disebut, kami tulis apa adanya.' },
+  { title: 'Bayaran dan cara bayar', text: 'Disalin dari halaman resmi pada tanggal dicek. Angkanya bisa berubah, jadi lihat lagi saat melamar.' },
+];
+
+const faqs = [
+  { q: 'Apa itu kerja AI training?', a: 'Pekerjaan memberi label, menilai, atau membuat contoh data supaya model AI belajar lebih baik. Contohnya menilai jawaban AI, membuat soal, atau memeriksa hasil edit gambar.' },
+  { q: 'Gratis?', a: 'Ya. Semua loker di halaman ini dan komunitas Discord Workelana gratis.' },
+  { q: 'Apa itu kode referral di tautan lamar?', a: 'Tautan lamar di Rekomendasi Workelana memakai kode referral dari program resmi platform. Prosesnya sama seperti melamar langsung, tanpa biaya tambahan untukmu.' },
+  { q: 'Siapa yang menyeleksi dan membayar?', a: 'Platformnya. Workelana mengumpulkan dan mengecek loker, sedangkan seleksi, kontrak, dan pembayaran diatur oleh platform masing-masing.' },
+  { q: 'Perlu bahasa Inggris?', a: 'Sebagian besar tes dan pekerjaan AI training memakai bahasa Inggris. Syarat bahasanya tertulis di setiap halaman loker.' },
+];
+
+const check = '<path d="M5 10.5l3.2 3.2L15 7"/>';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -26,18 +69,220 @@ const jsonLd = {
 ---
 <Base
   jsonLd={jsonLd}
-  title="Loker Remote Indonesia & AI Annotation | Komunitas Workelana"
-  description="Komunitas gratis untuk cari kerja remote dari Indonesia: loker remote, AI annotation, tips lolos tes, dan review platform. Gabung Discord Workelana."
-  ogDescription="Loker remote, tips lolos tes, dan review platform dari sesama pencari kerja Indonesia. Gratis."
-  stickyJoin
+  title="Loker AI Training & Kerja Remote untuk Pelamar Indonesia | Workelana"
+  description="Loker AI training dan kerja remote yang sudah dicek: bayaran, cara bayar, dan apakah bisa dilamar dari Indonesia. Plus komunitas Discord gratis untuk tips lolos."
 >
-  <Hero slot="band" />
-  <JobTickets />
-  <Photos />
-  <ServerCategories />
-  <JoinSteps />
-  <Rules />
-  <GuidePreview />
-  <Faq />
-  <ShareBand />
+  <div slot="band" class="w-hero">
+    <div class="w-hero-copy">
+      <h1 aria-label={headline}>
+        {headline.split(' ').map((w) => <span class="w-word" aria-hidden="true"><span>{w}</span></span>)}
+      </h1>
+      <p class="w-lead">Kami pilih dan cek loker AI training dan kerja remote untuk pelamar dari Indonesia: bayarannya, cara bayarnya, dan apakah bisa dilamar dari sini.</p>
+      <div class="w-actions">
+        <a class="btn w-btn-shine" href="#rekomendasi">Lihat loker yang sudah dicek</a>
+        <a class="w-link-light" href="#komunitas">Gabung komunitasnya</a>
+      </div>
+      <ul class="w-proof">
+        <li><strong data-count-to={referrals.length}>{referrals.length}</strong> loker dicek bulan ini</li>
+        <li><strong data-count-to={jobs.length}>{jobs.length}</strong> loker di radar hari ini</li>
+        <li><strong>Gratis</strong> tanpa daftar</li>
+      </ul>
+    </div>
+
+    <figure class="w-stage" aria-label={`Contoh loker yang sudah dicek: ${deck[0]?.company} ${deck[0]?.role}, ${deck[0]?.rate}`} data-tilt>
+      <div class="w-sun" aria-hidden="true"><span></span></div>
+      <div class="w-deck" aria-hidden="true">
+        {deck.map((r, i) => (
+          <div class={`w-pass w-pass-${i}`}>
+            <i class="w-scan"></i>
+            <div class="w-pass-main">
+              <p class="w-pass-co">{r.company}</p>
+              <p class="w-pass-role">{r.role}</p>
+              <ul class="w-checks">
+                {r.checks.map((c) => <li><svg viewBox="0 0 20 20" set:html={check} />{c}</li>)}
+              </ul>
+            </div>
+            <div class="w-pass-stub">
+              <span class="w-pass-label">Bayaran</span>
+              <span class="w-pass-rate">{r.rate}</span>
+              <span class="w-stamp">Dicek<br>{dayOf(r.checked)}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </figure>
+  </div>
+
+  {jobs.length > 0 && (
+    <div class="w-ticker" aria-label="Loker terbaru di radar">
+      <span class="w-ticker-label">Baru di radar</span>
+      <div class="w-ticker-track">
+        {[0, 1].map((copy) => (
+          <ul aria-hidden={copy === 1 ? 'true' : undefined}>
+            {jobs.slice(0, 12).map((j) => <li><b>{j.title}</b> {j.company}</li>)}
+          </ul>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <section class="w-sec" id="rekomendasi" aria-labelledby="rek-h">
+    <div class="wrap">
+      <div class="w-sec-head">
+        <div>
+          <h2 id="rek-h" class="w-h2">Rekomendasi Workelana</h2>
+          <p class="w-sub">Kami pilih dan cek satu per satu di halaman resminya. Yang membatasi negara tanpa Indonesia tidak masuk daftar.</p>
+        </div>
+        <div class="w-filter" data-filter role="group" aria-label="Saring loker" hidden>
+          <button type="button" aria-pressed="true" data-track="all">Semua</button>
+          {trackIds.map((t) => <button type="button" aria-pressed="false" data-track={t}>{tracks[t]}</button>)}
+        </div>
+      </div>
+      <p class="w-count" aria-live="polite" data-count></p>
+
+      <ul class="w-tickets">
+        {referrals.map((r) => (
+          <li class="w-ticket" data-track-item={r.track}>
+            <div class="w-ticket-main">
+              <p class="w-ticket-top"><span class="w-co">{r.company}</span><span class="w-track">{tracks[r.track]}</span></p>
+              <h3>{r.role}</h3>
+              <p class="w-ticket-text">{r.text}</p>
+              <ul class="w-ticket-facts">
+                <li><svg viewBox="0 0 20 20" aria-hidden="true" set:html={check} />Tidak ada batasan negara tertulis</li>
+                {r.payout && <li><svg viewBox="0 0 20 20" aria-hidden="true" set:html={check} />{r.payout}</li>}
+              </ul>
+            </div>
+            <div class="w-ticket-stub">
+              <div>
+                <span class="w-pass-label">Bayaran</span>
+                <span class:list={['w-rate', { 'w-rate-text': !/\d/.test(r.rate) }]}>{r.rate}</span>
+                <span class="w-checked">Dicek {dayOf(r.checked)}</span>
+              </div>
+              <a class="w-apply" href={r.url} rel="sponsored noopener" target="_blank">Lamar di {r.company}</a>
+            </div>
+            <span class="w-ticket-stamp" aria-hidden="true">Dicek</span>
+          </li>
+        ))}
+      </ul>
+
+      <div class="w-after">
+        {referralBoards.map((b) => <a class="link" href={b.url} rel="sponsored noopener" target="_blank">{b.label}</a>)}
+        <p class="w-fine">Tautan lamar memakai kode referral Workelana.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="w-sec w-invite-sec" id="komunitas" aria-labelledby="join-h">
+    <div class="wrap">
+      <div class="w-invite" data-invite>
+        <div class="w-invite-copy">
+          <h2 id="join-h">Mau info loker lebih update dan tips lolos dari yang sudah lolos?</h2>
+          <p>Yuk, gabung Discord Workelana. Tempat sesama pencari kerja remote dari Indonesia saling berbagi loker, cerita seleksi, dan semangat.</p>
+          <ul class="w-perks">
+            {perks.map((p) => (
+              <li>
+                <span class="w-perk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={p.icon} /></span>
+                <div><strong>{p.title}</strong><span>{p.text}</span></div>
+              </li>
+            ))}
+          </ul>
+          <div class="w-invite-cta">
+            <a class="btn w-btn-shine" href={JOIN_URL}>Gabung Discord Workelana</a>
+            <span>Gratis, cukup akun Discord. Sudah 100 anggota di dalam.</span>
+          </div>
+        </div>
+
+        <div class="w-chat" aria-hidden="true">
+          <div class="w-chat-head"><span>#</span> katalog-loker-remote</div>
+          <div class="w-chat-body">
+            {referrals.slice(0, 3).map((r) => (
+              <div class="w-msg">
+                <img class="w-avatar" src="/images/favicon-192.png" alt="" width="40" height="40">
+                <div>
+                  <p class="w-msg-meta"><b>Workelana</b> <em>APP</em></p>
+                  <div class="w-embed">
+                    <strong>{r.company}: {r.role}</strong>
+                    <span>Bayaran {r.rate}</span>
+                    <u>Lamar di {r.company}</u>
+                  </div>
+                </div>
+              </div>
+            ))}
+            <p class="w-typing"><i></i><i></i><i></i> anggota sedang mengetik</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="w-sec w-sec-tint" id="radar" aria-labelledby="radar-h">
+    <div class="wrap">
+      <h2 id="radar-h" class="w-h2">Radar loker remote</h2>
+      <p class="w-sub">Dihimpun otomatis dari job board tepercaya, hanya yang terbuka untuk kandidat Worldwide, Asia, atau APAC. Tidak kami cek satu per satu, jadi baca syaratnya sebelum melamar.</p>
+      {jobs.length > 0 ? (
+        <>
+          <ul class="w-radar">
+            {shownJobs.map((j) => (
+              <li><a href={j.url} rel="noopener" target="_blank"><strong>{j.title}</strong><span>{j.company}, {j.location}</span><small>{dayOf(j.date)}, via {j.source}</small></a></li>
+            ))}
+          </ul>
+          {moreJobs.length > 0 && (
+            <details class="w-more">
+              <summary>Tampilkan {moreJobs.length} loker lainnya</summary>
+              <ul class="w-radar">
+                {moreJobs.map((j) => (
+                  <li><a href={j.url} rel="noopener" target="_blank"><strong>{j.title}</strong><span>{j.company}, {j.location}</span><small>{dayOf(j.date)}, via {j.source}</small></a></li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
+      ) : (
+        <p class="w-empty">Radar belum bisa dimuat. Rekomendasi di atas tetap bisa dilamar, atau cek #katalog-loker-remote di Discord.</p>
+      )}
+      <p class="w-fine">Sumber: <a class="link" href="https://remotive.com">Remotive</a> dan <a class="link" href="https://jobicy.com">Jobicy</a>. Tombol lamar membuka halaman aslinya.</p>
+    </div>
+  </section>
+
+  <section class="w-sec" aria-labelledby="ragu-h">
+    <div class="wrap">
+      <h2 id="ragu-h" class="w-h2">Cara kami memilih loker</h2>
+      <p class="w-sub">Workelana mengumpulkan dan mengecek loker dari berbagai platform. Seleksi, kontrak, dan pembayaran tetap diatur oleh platform masing-masing.</p>
+      <ul class="w-doubts">
+        {method.map((m) => <li><p class="w-doubt-q">{m.title}</p><p class="w-doubt-a">{m.text}</p></li>)}
+      </ul>
+      <p class="w-fine w-method-note">Tawaran yang meminta biaya di awal, atau yang hanya bisa dilamar lewat chat pribadi, patut dicurigai.</p>
+    </div>
+  </section>
+
+  <section class="w-sec w-sec-tint" aria-labelledby="panduan-h">
+    <div class="wrap w-split">
+      <div class="w-split-copy">
+        <h2 id="panduan-h" class="w-h2">Mulai dari panduan</h2>
+        <p class="w-sub">Ringkasan yang paling sering ditanyakan, dari cara mulai sampai cara menghindari penipuan.</p>
+        <a class="w-link" href="/panduan/">Baca semua panduan</a>
+      </div>
+      <ul class="w-guides">
+        {guides.map((g) => <li><a href={`/panduan/${g.id}/`}><strong>{g.data.title}</strong><span>{g.data.summary}</span></a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="w-sec" aria-labelledby="tanya-h">
+    <div class="wrap w-narrow">
+      <h2 id="tanya-h" class="w-h2">Pertanyaan yang sering muncul</h2>
+      {faqs.map(({ q, a }) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    </div>
+  </section>
+
+  <section class="band w-close" aria-labelledby="mulai-h">
+    <div class="wrap">
+      <h2 id="mulai-h">Sudah nemu loker yang cocok? Jangan berjuang sendirian.</h2>
+      <p>Gabung Discord Workelana untuk tips lolos tes, info loker terbaru, dan teman seperjuangan. Gratis.</p>
+      <a class="btn w-btn-shine" href={JOIN_URL}>Yuk, gabung Discord</a>
+      <div class="w-horizon" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <script is:inline src="/js/home.js" defer></script>
 </Base>

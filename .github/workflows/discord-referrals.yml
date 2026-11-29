@@ -1,0 +1,26 @@
+name: Post new referral roles to Discord
+
+on:
+  push:
+    branches: [main]
+    paths: [src/data/referrals.ts]
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Post roles added in this push
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # First push of a branch has no "before" commit: skip rather than repost everything.
+          if ! git cat-file -e "$BEFORE" 2>/dev/null; then echo "no previous commit, skipping"; exit 0; fi
+          git show "$BEFORE:src/data/referrals.ts" > "$RUNNER_TEMP/prev.ts" 2>/dev/null || : > "$RUNNER_TEMP/prev.ts"
+          node scripts/post-referrals.mjs "$RUNNER_TEMP/prev.ts" src/data/referrals.ts
