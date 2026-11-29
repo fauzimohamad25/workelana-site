@@ -13,12 +13,21 @@ const OPEN_TO_ID = /worldwide|anywhere|apac|asia|indonesia/i;
 const decode = (s: string) =>
   s.replace(/&amp;/g, '&').replace(/&#8211;|&ndash;/g, '–').replace(/&#8217;|&rsquo;/g, '’').replace(/&quot;/g, '"').trim();
 
-/** Keep jobs open to Indonesia, drop duplicates, max `perCompany` each, newest first. */
+/** True only for absolute http(s) links, so third-party data can never inject `javascript:` hrefs. */
+export const isWebUrl = (url: unknown): boolean => {
+  try {
+    return typeof url === 'string' && ['https:', 'http:'].includes(new URL(url).protocol);
+  } catch {
+    return false;
+  }
+};
+
+/** Keep jobs open to Indonesia with a safe link, drop duplicates, max `perCompany` each, newest first. */
 export function pickJobs(jobs: Job[], limit = 30, perCompany = 2): Job[] {
   const seen = new Set<string>();
   const perCo = new Map<string, number>();
   return jobs
-    .filter((j) => OPEN_TO_ID.test(j.location))
+    .filter((j) => OPEN_TO_ID.test(j.location) && isWebUrl(j.url))
     .sort((a, b) => b.date.localeCompare(a.date))
     .filter((j) => {
       const key = `${j.title}|${j.company}`.toLowerCase();

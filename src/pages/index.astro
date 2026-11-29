@@ -223,7 +223,7 @@ const jsonLd = {
         <>
           <ul class="w-radar">
             {shownJobs.map((j) => (
-              <li><a href={j.url} rel="noopener" target="_blank"><strong>{j.title}</strong><span>{j.company}, {j.location}</span><small>{dayOf(j.date)}, via {j.source}</small></a></li>
+              <li><a href={j.url} rel="noopener nofollow" target="_blank"><strong>{j.title}</strong><span>{j.company}, {j.location}</span><small>{dayOf(j.date)}, via {j.source}</small></a></li>
             ))}
           </ul>
           {moreJobs.length > 0 && (
@@ -231,7 +231,7 @@ const jsonLd = {
               <summary>Tampilkan {moreJobs.length} loker lainnya</summary>
               <ul class="w-radar">
                 {moreJobs.map((j) => (
-                  <li><a href={j.url} rel="noopener" target="_blank"><strong>{j.title}</strong><span>{j.company}, {j.location}</span><small>{dayOf(j.date)}, via {j.source}</small></a></li>
+                  <li><a href={j.url} rel="noopener nofollow" target="_blank"><strong>{j.title}</strong><span>{j.company}, {j.location}</span><small>{dayOf(j.date)}, via {j.source}</small></a></li>
                 ))}
               </ul>
             </details>
